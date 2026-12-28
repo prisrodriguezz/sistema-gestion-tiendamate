@@ -4,13 +4,8 @@ namespace App\Controllers;
 use App\Models\ventasCabecera_model;
 use App\Models\ventasDetalle_model;
 use App\Models\usuario_model;
-use App\Models\producto_model;
-use CodeIgniter\Controller;
 
-class Ventas_controller extends Controller{
-    public function __construct(){
-        helper(['form', 'url']);
-    }
+class Ventas_controller extends BaseController{
 
     public function listar_ventas(){
         $dato['titulo']='Ventas - Mates norestes'; 
@@ -35,10 +30,7 @@ class Ventas_controller extends Controller{
 
         /*$dato['v_ventas_cabecera'] = $v_ventas_cabecera->getVentasConUsuarios();*/
 
-        echo view('Plantillas/encabezado', $dato);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/ventas/lista_ventas.php', $dato);
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/ventas/lista_ventas', $dato);
     }
 
     public function ventas_detalle($id = null){
@@ -57,17 +49,14 @@ class Ventas_controller extends Controller{
         $data['id_venta'] = $id;
         $data['total_venta'] = $venta_cabecera['total_venta'];
 
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/ventas/venta_detalle', $data);
-        echo view('Plantillas/footer');  
+        return $this->render('Plantillas2/ventas/venta_detalle', $data);
     }
 
     //seccion clientes
 
     public function listar_ventas_clientes() {
         // Obtener el ID del usuario desde la sesión
-        $usuario_id = $_SESSION['id_usuario'];
+        $usuario_id = session()->get('id_usuario');
     
         // Instanciar el modelo de ventas cabecera y obtener las ventas del cliente
         $ventasCabeceraModel = new ventasCabecera_model();
@@ -100,10 +89,7 @@ class Ventas_controller extends Controller{
         ];
     
         // Cargar las vistas
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/ventas/ventas_cliente', $data); 
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/ventas/ventas_cliente', $data);
     }
     
 }

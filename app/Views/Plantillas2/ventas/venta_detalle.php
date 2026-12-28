@@ -26,10 +26,10 @@
                                 <?= $contador ?>
                             </td>
                             <td>
-                                <?= $detalle['nombre_producto'] ?>
+                                <?= esc($detalle['nombre_producto']) ?>
                             </td>
                             <td>
-                                <?= $detalle['cantidad'] ?>
+                                <?= esc($detalle['cantidad']) ?>
                             </td>
                             <td>
                                 $ <?= $precioFormateado ?>

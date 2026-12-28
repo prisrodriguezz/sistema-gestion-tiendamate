@@ -102,8 +102,8 @@ CREATE TABLE `productos` (
   `nombre_producto` varchar(100) NOT NULL,
   `url_imagen` varchar(200) NOT NULL,
   `categoria_id` int(11) NOT NULL,
-  `precio` float(10,2) NOT NULL,
-  `precio_venta` float(10,2) NOT NULL,
+  `precio` decimal(10,2) NOT NULL,
+  `precio_venta` decimal(10,2) NOT NULL,
   `stock` int(11) NOT NULL,
   `stock_min` int(11) NOT NULL,
   `descripcion` varchar(200) NOT NULL,
@@ -182,7 +182,10 @@ CREATE TABLE `ventas_cabecera` (
   `id_ventas` int(11) NOT NULL,
   `fecha` datetime NOT NULL,
   `usuario_id` int(11) NOT NULL,
-  `total_venta` float(10,2) NOT NULL
+  `total_venta` decimal(10,2) NOT NULL,
+  `metodo_pago` varchar(30) DEFAULT NULL,
+  `descuento` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `recargo` decimal(10,2) NOT NULL DEFAULT 0.00
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -207,7 +210,7 @@ CREATE TABLE `ventas_detalle` (
   `venta_id` int(11) NOT NULL,
   `producto_id` int(11) NOT NULL,
   `cantidad` int(11) NOT NULL,
-  `precio` float(10,2) NOT NULL
+  `precio` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -240,7 +243,8 @@ INSERT INTO `ventas_detalle` (`id_detalle`, `venta_id`, `producto_id`, `cantidad
 -- Indices de la tabla `categorias`
 --
 ALTER TABLE `categorias`
-  ADD PRIMARY KEY (`id_categoria`);
+  ADD PRIMARY KEY (`id_categoria`),
+  ADD UNIQUE KEY `uq_categorias_nombre` (`nombre_categoria`);
 
 --
 -- Indices de la tabla `consultas`
@@ -266,6 +270,8 @@ ALTER TABLE `productos`
 --
 ALTER TABLE `usuarios`
   ADD PRIMARY KEY (`id_usuario`),
+  ADD UNIQUE KEY `uq_usuarios_nombre_usuario` (`nombre_usuario`),
+  ADD UNIQUE KEY `uq_usuarios_email` (`email`),
   ADD KEY `perfil_id` (`perfil_id`);
 
 --

@@ -1,6 +1,5 @@
     <div>
         <!--recuperamos datos con la función Flashdata para mostrarlos-->
-        <?= csrf_field(); ?>
 
         <?php if (session()->getFlashdata('success')) {
             echo "
@@ -19,15 +18,15 @@
         <div class="col-md-8">
             <form method="GET" action="">
                 <div class="input-group mb-3">
-                    <input type="text" class="form-control" name="search" placeholder="Buscar por nombre de usuario" value="<?php echo isset($_GET['search']) ? $_GET['search'] : ''; ?>">
-                    <select class="form-select" name="select" id="select" required>
-                        <option value="" selected disabled>Todos los usuarios</option>
-                        <option value="1" <?php echo isset($_GET['select']) && $_GET['select'] == '1' ? 'selected' : ''; ?>>Administradores</option>
-                        <option value="2" <?php echo isset($_GET['select']) && $_GET['select'] == '2' ? 'selected' : ''; ?>>Clientes</option>
+                    <input type="text" class="form-control" name="search" placeholder="Buscar por nombre de usuario" value="<?php echo esc($search ?? '', 'attr'); ?>">
+                    <select class="form-select" name="select" id="select">
+                        <option value="" <?php echo ($select ?? '') === '' ? 'selected' : ''; ?>>Todos los usuarios</option>
+                        <option value="1" <?php echo ($select ?? '') == '1' ? 'selected' : ''; ?>>Administradores</option>
+                        <option value="2" <?php echo ($select ?? '') == '2' ? 'selected' : ''; ?>>Clientes</option>
                     </select>
                     <button class="btn btn-dark" type="submit">Buscar</button>
-                    <?php if (isset($_GET['search']) || isset($_GET['select'])) : ?>
-                        <a href="<?php echo $_SERVER['PHP_SELF']; ?>" class="btn btn-warning">Borrar filtros</a>
+                    <?php if (!empty($search) || !empty($select)) : ?>
+                        <a href="<?php echo base_url('crud-usuarios'); ?>" class="btn btn-warning">Borrar filtros</a>
                     <?php endif; ?>
                 </div>
             </form>
@@ -49,49 +48,36 @@
                 </tr>
             </thead>
             <tbody>
-                <!--foreach recorre cada elemento del array $usuarios, cada elemento del array se asigna a la variable $usuario en cada iteración-->
-                <?php 
-                    $search = isset($_GET['search']) ? $_GET['search'] : '';
-                    $filter = isset($_GET['select']) ? $_GET['select'] : '';
-                    $userFound = false; // Bandera para verificar si se encontraron usuarios
-                
-                    foreach($usuarios as $usuario ):
-
-                        // Verifica si el usuario no está marcado como eliminado y si coincide con los filtros
-                        $matchesSearch = empty($search) || stripos($usuario['nombre_usuario'], $search) !== false;
-                        $matchesFilter = empty($filter) || $usuario['perfil_id'] == $filter;
-
-                    if($usuario['baja'] == "NO" && $matchesSearch && $matchesFilter):
-                        
-                        $userFound = true; // Se encontró al menos un usuario
-                    ?>
-                
+                <!--foreach recorre cada elemento del array $usuarios ya filtrado desde el controlador-->
+                <?php if (empty($usuarios)) : ?>
+                    <tr>
+                        <td colspan="8" class="text-center">Nombre de usuario inexistente</td>
+                    </tr>
+                <?php else : ?>
+                    <?php foreach($usuarios as $usuario): ?>
                         <!--Detalles del usuario-->
                         <tr>
-                            <th><?php echo $usuario['id_usuario']?></th>
-                            <th><?php echo $usuario['nombre']?></th>
-                            <th><?php echo $usuario['apellido']?></th>
-                            <th><?php echo $usuario['nombre_usuario']?></th>
-                            <th><?php echo $usuario['email']?></th>
-                            <th><?php echo $usuario['telefono']?></th>
-                            <th><?php echo $usuario['descripcion']?></th>
+                            <th><?php echo esc($usuario['id_usuario']) ?></th>
+                            <th><?php echo esc($usuario['nombre']) ?></th>
+                            <th><?php echo esc($usuario['apellido']) ?></th>
+                            <th><?php echo esc($usuario['nombre_usuario']) ?></th>
+                            <th><?php echo esc($usuario['email']) ?></th>
+                            <th><?php echo esc($usuario['telefono']) ?></th>
+                            <th><?php echo esc($usuario['descripcion']) ?></th>
 
 
                             <!--Acciones-->
                             <th>
                                 <?php if(session()->id_usuario != $usuario['id_usuario']) : ?> 
-                                    <a href="<?php echo base_url();?>eliminar-usuario/<?php echo $usuario['id_usuario'];?>" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Dar de baja</a>
+                                    <form method="post" action="<?php echo base_url('eliminar-usuario/' . $usuario['id_usuario']); ?>" class="d-inline">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Dar de baja</button>
+                                    </form>
                                 <?php endif ?>
                             </th>
                         </tr>
-                    <?php endif;            
-                    endforeach;
-
-                    if (!$userFound) : ?>
-                        <tr>
-                            <td colspan="8" class="text-center">Nombre de usuario inexistente</td>
-                        </tr>
-                <?php endif;?> 
+                    <?php endforeach; ?>
+                <?php endif; ?> 
             </tbody>
         </table>
     </div>

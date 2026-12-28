@@ -21,6 +21,7 @@
         <div class="col-sm-12 col-md-7 col-lg-7 col-xl-7 mx-7">
             <!--Envio de datos a la ruta 'procesar-inicio'-->
             <form class="row g-3" action="<?php echo base_url('procesar-inicio'); ?>" method="post">
+                <?= csrf_field() ?>
 
                 <div class="col-md-12">
                     <label for="usuario" class="form-label"> Nombre de usuario</label>
@@ -31,7 +32,7 @@
                     <!--Error-->
                     <?php if (isset($validation) && (is_object($validation) || is_array($validation)) && isset($validation->nombre_usuario)): ?>
                         <div class="alert alert-danger mt-2 form-control is-invalid">
-                        <?= $validation->nombre_usuario ?>
+                        <?= esc($validation->nombre_usuario) ?>
                         </div>
                     <?php endif; ?> 
                 </div>
@@ -42,7 +43,7 @@
                     <!--Error-->
                     <?php if (isset($validation) && (is_object($validation) || is_array($validation)) && isset($validation->contrasenia)): ?>
                         <div class="alert alert-danger mt-2 form-control is-invalid">
-                        <?= $validation->contrasenia ?>
+                        <?= esc($validation->contrasenia) ?>
                         </div>
                     <?php endif; ?>
                 </div>

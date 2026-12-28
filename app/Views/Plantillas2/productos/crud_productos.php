@@ -1,6 +1,5 @@
     <div>
         <!--recuperamos datos con la función Flashdata para mostrarlos-->
-        <?= csrf_field(); ?>
 
         <?php if (session()->getFlashdata('success')) {
             echo "
@@ -19,16 +18,16 @@
         <div class="col-md-8">
             <form method="GET" action="">
                 <div class="input-group mb-3">
-                    <input type="text" class="form-control" name="search" placeholder="Buscar por nombre de producto" value="<?php echo isset($_GET['search']) ? $_GET['search'] : ''; ?>">
+                    <input type="text" class="form-control" name="search" placeholder="Buscar por nombre de producto" value="<?php echo esc($searchTerm ?? '', 'attr'); ?>">
                     <select class="form-select" name="categoria" id="categoria" required>
                         <option value="todos" <?= $selectedCategory == 'todos' ? 'selected' : '' ?>>Todas las categorías</option>
                         <?php foreach($categorias as $categoria): ?>
-                            <option value="<?= $categoria['id_categoria'] ?>" <?= $selectedCategory == $categoria['id_categoria'] ? 'selected' : '' ?>><?= $categoria['nombre_categoria'] ?></option>
+                            <option value="<?= esc($categoria['id_categoria'], 'attr') ?>" <?= $selectedCategory == $categoria['id_categoria'] ? 'selected' : '' ?>><?= esc($categoria['nombre_categoria']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <button class="btn btn-dark" type="submit">Buscar</button>
-                    <?php if (isset($_GET['search']) || isset($_GET['categoria'])) : ?>
-                        <a href="<?php echo $_SERVER['PHP_SELF']; ?>" class="btn btn-warning">Borrar filtros</a>
+                    <?php if (!empty($searchTerm) || ($selectedCategory ?? 'todos') !== 'todos') : ?>
+                        <a href="<?php echo base_url('crud-productos'); ?>" class="btn btn-warning">Borrar filtros</a>
                     <?php endif; ?>
                 </div>
             </form>
@@ -72,19 +71,22 @@
                 
                         <!--Detalles del producto-->
                         <tr>
-                            <th><?php echo $producto['id_producto']?></th>
-                            <th><?php echo $producto['nombre_producto']?></th>
-                            <th><?php echo $producto['nombre_categoria']?></th>
+                            <th><?php echo esc($producto['id_producto']) ?></th>
+                            <th><?php echo esc($producto['nombre_producto']) ?></th>
+                            <th><?php echo esc($producto['nombre_categoria']) ?></th>
                             <th>$ <?= $precioFormateado2 ?></th>
                             <th>$ <?= $precioFormateado ?></th>
-                            <th><?php echo $producto['stock']?></th>
+                            <th><?php echo esc($producto['stock']) ?></th>
                             <th><img height="80px" src="<?= base_url('assets/uploads/'.$producto['url_imagen']) ?>"></th>
 
                             <!--Acciones-->
                             <th>
                                 <a href="<?php echo base_url();?>view-editar-producto/<?php echo $producto['id_producto'];?>" class="btn btn-warning mb-2"><i class="fa-solid fa-pen-to-square"></i> Modificar</a>
                                 <br>
-                                <a href="<?php echo base_url();?>eliminar-producto/<?php echo $producto['id_producto'];?>" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Dar de baja</a>
+                                <form method="post" action="<?php echo base_url('eliminar-producto/' . $producto['id_producto']); ?>" class="d-inline">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Dar de baja</button>
+                                </form>
                             </th>
                         </tr>
 

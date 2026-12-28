@@ -13,15 +13,13 @@ class Auth implements FilterInterface
         //Si el usuario no esta logueado 
         if(!$session->get('logged_in')) {
             // Establecer un mensaje de flash data para informar al usuario que debe iniciar sesión
-            $session->setFlashdata('sucess', 'Debes iniciar sesion.');
+            $session->setFlashdata('success', 'Debes iniciar sesion.');
             //Redirecciona a la pagina de iniciar sesión
-            return redirect()->to('login');
+            return redirect()->to('login')->setBody('');
         }
 
-        // Verificar si el perfil del usuario es igual a "2" y permite el acceso
-        if($_SESSION['perfil_id'] == "2"){
-            return;
-        }
+        // Usuario autenticado: permitir acceso
+        return;
     }
     //-----------------------------------------
     // Método que se ejecuta después de que la solicitud ha sido procesada por el controlador

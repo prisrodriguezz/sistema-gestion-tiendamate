@@ -1,7 +1,6 @@
 <!-- Validación -->
     <div>
         <!--recuperamos datos con la función Flashdata para mostrarlos-->
-        <?= csrf_field(); ?>
 
         <?php if (session()->getFlashdata('success')) {
             echo "
@@ -23,6 +22,7 @@
 
             <!--Envio de datos a la ruta 'enviar-producto'-->
             <form class="row g-3" action="<?php echo base_url('enviar-producto'); ?>" method="post" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                 <div class="col-md-12">
                     <label for="nombreProducto" class="form-label">Nombre producto</label>
                     <input name="nombre_producto" id="nombre_producto" type="text" class="form-control" value="<?php echo set_value('nombre_producto')?>" required>
@@ -42,8 +42,8 @@
                         <!--Se muestra el id_categoria y el nombre_categoria de cada categoría como opción, pero solo si la categoría no está eliminada-->
                         <?php foreach ($categorias as $categoria) : ?>
                             <?php if ( $categoria['activo'] == "1") : ?>
-                                <option value="<?= $categoria['id_categoria'] ?>">
-                                    <?= $categoria['id_categoria'] ?>-<?= $categoria['nombre_categoria'] ?>
+                                <option value="<?= esc($categoria['id_categoria'], 'attr') ?>">
+                                    <?= esc($categoria['id_categoria']) ?>-<?= esc($categoria['nombre_categoria']) ?>
                                 </option>    
                             <?php endif ?>
                         

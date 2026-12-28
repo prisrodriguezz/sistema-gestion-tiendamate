@@ -4,11 +4,12 @@
 
     <div class="mb-3 mt-3">
         <form action="<?php echo base_url('filtrar-ventas'); ?>" method="post">
+            <?= csrf_field() ?>
             <label for="fechaInicio" class="form-label">Filtrar por fecha:</label>
-            <input type="date" id="fechaInicio" name="fechaInicio" value="<?= isset($fechaInicio) ? $fechaInicio : '' ?>">
+            <input type="date" id="fechaInicio" name="fechaInicio" value="<?= isset($fechaInicio) ? esc($fechaInicio, 'attr') : '' ?>">
 
             <label for="fechaFin" class="form-label">a</label>
-            <input type="date" id="fechaFin" name="fechaFin" value="<?= isset($fechaFin) ? $fechaFin : '' ?>">
+            <input type="date" id="fechaFin" name="fechaFin" value="<?= isset($fechaFin) ? esc($fechaFin, 'attr') : '' ?>">
             
             <button type="submit" class="btn btn-dark">Filtrar</button>
             <?php if (!empty($fechaInicio) || !empty($fechaFin)) : ?>
@@ -41,13 +42,13 @@
                     <?php $precioFormateado = number_format($venta_cabecera['total_venta'], 2, ',', '.');?>
                     <tr>
                             <td>
-                                <?= $venta_cabecera['id_ventas'] ?>
+                                <?= esc($venta_cabecera['id_ventas']) ?>
                             </td>
                             <td>
-                                <?= $venta_cabecera['fecha'] ?>
+                                <?= esc($venta_cabecera['fecha']) ?>
                             </td>
                             <td>
-                                <?= $venta_cabecera['nombre'] . ' ' . $venta_cabecera['apellido'] ?>
+                                <?= esc($venta_cabecera['nombre'] . ' ' . $venta_cabecera['apellido']) ?>
                             </td>
                             <td>
                                 $ <?= $precioFormateado ?>
@@ -61,25 +62,3 @@
         </table>
     </div>
 </div>
-
-<script>
-    $(document).ready(function() {
-        $('#btnFiltrar').on('click', function() {
-            var fechaInicio = $('#fechaInicio').val();
-            var fechaFin = $('#fechaFin').val();
-
-            $.ajax({
-                url: '<?php echo base_url('filtrar-ventas'); ?>',
-                method: 'POST',
-                data: { fechaInicio: fechaInicio, fechaFin: fechaFin },
-                dataType: 'html',
-                success: function(response) {
-                    $('#tablaVentas').html(response);
-                },
-                error: function(xhr, status, error) {
-                    console.error('Error al filtrar ventas:', error);
-                }
-            });
-        });
-    });
-</script>

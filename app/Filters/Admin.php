@@ -12,14 +12,15 @@ class Admin implements FilterInterface{
         //Si el usuario no esta logueado 
         if(!$session->get('logged_in')) {
             // Establecer un mensaje de flash data para informar al usuario que debe iniciar sesión
-            $session->setFlashdata('sucess', 'Debes iniciar sesion.');
+            $session->setFlashdata('success', 'Debes iniciar sesion.');
             //Redirecciona a la pagina de iniciar sesión
-            return redirect()->to('login');
+            return redirect()->to('login')->setBody('');
         }
 
         // Verificar si el perfil del usuario es igual a "1" y permite el acceso
-        if($_SESSION['perfil_id'] == "1"){
-            return;
+        if ((string) $session->get('perfil_id') !== '1') {
+            $session->setFlashdata('error', 'No tienes permisos para acceder a esta sección.');
+            return redirect()->to('/')->setBody('');
         }
     }
     //-----------------------------------------

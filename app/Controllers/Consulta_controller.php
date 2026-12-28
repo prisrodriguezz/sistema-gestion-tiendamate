@@ -1,17 +1,9 @@
 <?php
 namespace App\Controllers;
 
-use App\Models\producto_model;
-Use App\Models\usuario_model;
-use App\Models\categoria_model;
 use App\Models\consulta_model;
-use CodeIgniter\Controller;
 
-class Consulta_controller extends Controller{
-
-    public function __construct(){
-        helper(['form', 'url']);
-    }
+class Consulta_controller extends BaseController{
 
     public function enviar_consulta(){
 
@@ -43,10 +35,7 @@ class Consulta_controller extends Controller{
             $data['titulo'] = 'Error consulta - Mates Norestes';
             $data['validation'] = $this->validator; // Pasar los datos de validación
 
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas/contacto', $data);
-            echo view('Plantillas/footer');
+            return $this->render('Plantillas/contacto', $data);
 
         }else{//si la validacion es exitosa
 
@@ -128,10 +117,7 @@ class Consulta_controller extends Controller{
             $data['titulo'] = 'Error consulta - Mates Norestes';
             $data['validation'] = $this->validator; // Pasar los datos de validación
 
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas/contacto', $data);
-            echo view('Plantillas/footer');
+            return $this->render('Plantillas/contacto', $data);
 
         }else{//si la validacion es exitosa
             //guarda los datos en la BD
@@ -183,10 +169,7 @@ class Consulta_controller extends Controller{
         $data['clienteFiltro'] = $clienteFiltro;
         $data['verSinResponder'] = $verSinResponder;
 
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/consultas/lista_consultas', $data);
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/consultas/lista_consultas', $data);
     }
 
     //permite responder una consulta

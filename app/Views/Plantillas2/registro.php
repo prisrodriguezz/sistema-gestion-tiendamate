@@ -31,6 +31,7 @@
 
             <!--Envio de datos a la ruta 'procesar-registro'-->
             <form class="row g-3" action="<?php echo base_url('procesar-registro'); ?>" method="post">
+                <?= csrf_field() ?>
 
                 <div class="col-md-6">
                     <label for="nombre" class="form-label"><i class="fa-solid fa-user"></i> Nombre</label>

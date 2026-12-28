@@ -40,20 +40,26 @@
                     ?>
                         <tr>
                             <td>
-                            <img src="<?php echo base_url('assets/uploads/' . $item['imagen'])?>" style="width: 50px; height: auto;">
+                            <img src="<?php echo base_url('assets/uploads/' . esc($item['imagen'], 'url')) ?>" style="width: 50px; height: auto;">
                             </td>
 
                             <td>
-                                <strong><?php echo $item['name']; ?></strong>
+                                <strong><?php echo esc($item['name']); ?></strong>
                                 <br>
                                 $ <?php echo number_format($item['price'], 2); ?>
                             </td>
 
                             <td>
                                 <div class="d-flex">
-                                    <a class="btn btn-danger btn-sm mx-1" style="border-radius: 50%;" href="<?php echo base_url();?>restar-a-carrito/<?php echo $item['rowid']; ?>">-</a>
-                                    <span class="mx-2"><?php echo $item['qty']; ?></span>
-                                    <a class="btn btn-success btn-sm mx-1" style="border-radius: 50%;" href="<?php echo base_url(); ?>sumar-a-carrito/<?php echo $item['rowid']; ?>">+</a>
+                                    <form method="post" action="<?php echo base_url('restar-a-carrito/' . $item['rowid']); ?>" class="d-inline">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn btn-danger btn-sm mx-1" style="border-radius: 50%;">-</button>
+                                    </form>
+                                    <span class="mx-2"><?php echo esc($item['qty']); ?></span>
+                                    <form method="post" action="<?php echo base_url('sumar-a-carrito/' . $item['rowid']); ?>" class="d-inline">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="btn btn-success btn-sm mx-1" style="border-radius: 50%;">+</button>
+                                    </form>
                                 </div>
                             </td>
 
@@ -64,7 +70,10 @@
                             <?php $gran_total += $item['price'] * $item['qty']; ?> 
 
                             <td>
-                                <a class="btn btn-danger btn-sm" href="<?php echo base_url();?>remover-producto/<?php echo $item['rowid'];?>">Eliminar</a>
+                                <form method="post" action="<?php echo base_url('remover-producto/' . $item['rowid']); ?>" class="d-inline">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                </form>
                             </td>
 
                         </tr>
@@ -83,7 +92,10 @@
     <?php if (!empty($cart)): ?>
         <div class="offcanvas-footer">
             <div class="d-flex justify-content-between" style="margin: 10px;">
-                <a class="btn btn-danger mt-2" href="<?php echo base_url('eliminar-carrito')?>">Borrar carrito</a>
+                <form method="post" action="<?php echo base_url('eliminar-carrito'); ?>" class="d-inline">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger mt-2">Borrar carrito</button>
+                </form>
                 <button type="button" class="btn btn-warning mt-2" onclick="closeOffcanvas()">Seguir comprando</button>
                 <a href="<?= base_url('finalizar-compra') ?>" class="btn btn-success mt-2">Finalizar compra <i class="fa-solid fa-check"></i></a>
             </div>

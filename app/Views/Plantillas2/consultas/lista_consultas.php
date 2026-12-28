@@ -98,25 +98,25 @@
                     <tr>
                         <!--?php if ($consulta['respondido'] == "SI"): ?-->
                             <td>
-                                <?= $consulta['id_consulta'] ?>
+                                <?= esc($consulta['id_consulta']) ?>
                             </td>
                             <?php if ($clienteFiltro): ?> 
-                                <td><?= $consulta['nombre_usuario'] ?></td>
+                                <td><?= esc($consulta['nombre_usuario']) ?></td>
                             <?php endif; ?>
                             <td>
-                                <?= $consulta['nombre'] ?>
+                                <?= esc($consulta['nombre']) ?>
                             </td>
                             <td>
-                                <?= $consulta['email'] ?>
+                                <?= esc($consulta['email']) ?>
                             </td>
                             <td>
-                                <?= $consulta['telefono'] ?>
+                                <?= esc($consulta['telefono']) ?>
                             </td>
                             <td>
-                                <?= $asuntos[$consulta['asunto']] ?>
+                                <?= esc($asuntos[$consulta['asunto']] ?? '') ?>
                             </td>
                             <td>
-                                <?= $consulta['respondido'] ?>
+                                <?= esc($consulta['respondido']) ?>
                             </td>
                             <td>
                                 <button class="btn btn-warning mb-2" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="<?= htmlspecialchars($consulta['mensaje'], ENT_QUOTES, 'UTF-8') ?>" data-id="<?= $consulta['id_consulta'] ?>" data-respondido="<?= $consulta['respondido'] ?>">Ver mensaje</button>
@@ -142,7 +142,10 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                <a id="respondButton" href="#" class="btn btn-success mb-2" style="display: none;">Responder</a>
+                <form id="respondForm" method="post" action="#" class="d-inline" style="display: none;">
+                    <?= csrf_field() ?>
+                    <button id="respondButton" type="submit" class="btn btn-success mb-2">Responder</button>
+                </form>
             </div>
         </div>
     </div>
@@ -158,15 +161,15 @@ document.addEventListener('DOMContentLoaded', function () {
         var id = button.getAttribute('data-id'); // Extraer el ID de la consulta
         var respondido = button.getAttribute('data-respondido'); // Extraer el estado de respuesta
         var modalBody = messageModal.querySelector('.modal-body #messageContent');
-        var respondButton = messageModal.querySelector('.modal-footer #respondButton');
+        var respondForm = messageModal.querySelector('.modal-footer #respondForm');
         
         modalBody.textContent = message;
 
         if (respondido === "NO") {
-            respondButton.style.display = 'inline-block';
-            respondButton.href = '<?php echo base_url(); ?>responder-consulta/' + id;
+            respondForm.style.display = 'inline-block';
+            respondForm.action = '<?php echo base_url(); ?>responder-consulta/' + id;
         } else {
-            respondButton.style.display = 'none';
+            respondForm.style.display = 'none';
         }
     });
 

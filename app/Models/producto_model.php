@@ -15,8 +15,7 @@ class producto_model extends Model{
         'stock', 
         'stock_min', 
         'descripcion', 
-        'eliminado',
-        'created_at'
+        'eliminado'
     ];
 
     //devuelve productos filtrados para visualizar en el catalogo
@@ -26,19 +25,19 @@ class producto_model extends Model{
                     ->findAll($limit, $offset);
     }
 
-    public function sacar_del_stock($id, $cantidad_que_saco) {
-        $producto = new producto_model();
+    public function sacar_del_stock($id, $cantidad_que_saco): bool
+    {
+        $cantidad = (int) $cantidad_que_saco;
+        if ($cantidad <= 0) {
+            return false;
+        }
 
-        //$producto->find($id)['stock'] - $cantidad_que_saco;
-        $aux = $producto->where('id_producto', $id)->first();
-        $nuevo_stock = $aux['stock'] - $cantidad_que_saco;
-        $data = [
+        $this->db->table($this->table)
+            ->set('stock', 'stock - ' . $cantidad, false)
+            ->where('id_producto', (int) $id)
+            ->where('stock >=', $cantidad)
+            ->update();
 
-            'stock' => $nuevo_stock,
-            
-        ];
-
-        $producto->update($id, $data);
-        
+        return $this->db->affectedRows() > 0;
     }
 } 

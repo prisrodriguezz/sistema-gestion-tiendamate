@@ -2,7 +2,6 @@
     <h1 style="text-align: center; text-transform: uppercase; font-weight: bold; font-style: perpetua; border-bottom: 2px solid #7DA128; font-size: 25px;" class="mt-5">Finalizar compra</h1>
     
     <div class="row g-4 py-4 justify-content-center">
-        <?php $total_compra = 0; ?>
 
         <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12 mx-auto">
             <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
@@ -19,9 +18,9 @@
                     <tbody>
                         <?php foreach ($cart as $item): ?>
                             <tr>
-                                <td style="background-color: #ACBB78;"><?php echo $item['name']; ?></td>
+                                <td style="background-color: #ACBB78;"><?php echo esc($item['name']); ?></td>
                                 <td style="background-color: #ACBB78;">$ <?php echo number_format($item['price'], 2); ?></td>
-                                <td style="background-color: #ACBB78;"><?php echo $item['qty']; ?></td>
+                                <td style="background-color: #ACBB78;"><?php echo esc($item['qty']); ?></td>
                                 <td style="background-color: #ACBB78;">$ <?php echo number_format($item['subtotal'], 2); ?></td>
                             </tr>
                         <?php endforeach; ?>
@@ -31,20 +30,13 @@
             </div>
         </div>
 
-        <?php $total_compra += $item['subtotal'] * (25/100); ?>
-
-        <?php $total_compra += $item['subtotal'] / 6; ?>
-
-        <?php $total_compra += $item['subtotal'] / 3; ?>
-
-        <?php $total_compra += $item['subtotal'] + ((5/100) * $item['subtotal']); ?>
-
         <div class="col-md-11 mx-auto"style="text-align: center; border-bottom: 1px solid #3c3c3c;" class="mt-3"></div>
 
         <div class="col-sm-12 col-md-12 col-lg-12 col-xl-12 mx-auto">
             <h5 class="mt-2">FORMAS DE PAGO</h5>
 
             <form class="mt-3" action="<?= base_url('realizar-compra') ?>" method="POST" id="payment-form">
+                <?= csrf_field() ?>
                 <div class="list-group">
                     <label class="list-group-item list-group-item-action" style="background-color: #ACBB78;">
                         <input type="radio" name="payment-method" class="form-check-input me-1" value="transferencia" required>

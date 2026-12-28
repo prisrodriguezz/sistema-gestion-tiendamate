@@ -1,18 +1,12 @@
 <?php
 namespace App\Controllers;
-Use App\Models\usuario_model;
-use CodeIgniter\Controller;
+use App\Models\usuario_model;
 
-class Login_controller extends Controller{
+class Login_controller extends BaseController{
 
     public function login() {
-        helper(['form', 'url']);
-
         $data['titulo'] = 'Iniciar sesion - Mates Norestes';
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/login');
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/login', $data);
     }
 
     public function auth(){
@@ -86,7 +80,8 @@ class Login_controller extends Controller{
                     'logged_in' => TRUE
                 ];
 
-                //Si se cumple la verificacion inicia sesion
+                //Si se cumple la verificacion regenera el ID de sesión e inicia sesión
+                $session->regenerate(true);
                 $session->set($ses_data);
                 
                 //Se establece un mensaje de bienvenida y se redirige al usuario a la página principal
