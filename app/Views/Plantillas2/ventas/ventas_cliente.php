@@ -29,7 +29,7 @@
                 <?php foreach ($ventasConDetalle as $venta): ?>
                     <tr>
                         <td><?= $contador ?></td>
-                        <td><?= $venta['ventaCabecera']['fecha'] ?></td>
+                        <td><?= esc($venta['ventaCabecera']['fecha']) ?></td>
                         <td>$<?= number_format($venta['ventaCabecera']['total_venta'], 2, ',', '.') ?></td>
                         <td>
                             <button type="button" class="btn btn-warning detailButton"
@@ -74,8 +74,8 @@
                         <?php foreach ($venta['ventaDetalle'] as $detalle): ?>
                             <tr>
                                 <td><?= $contador2 ?></td>
-                                <td><?= $detalle['nombre_producto'] ?></td>
-                                <td><?= $detalle['cantidad'] ?></td>
+                                <td><?= esc($detalle['nombre_producto']) ?></td>
+                                <td><?= esc($detalle['cantidad']) ?></td>
                                 <td>$<?= number_format($detalle['precio'], 2, ',', '.') ?></td>
                             </tr>
                             <?php

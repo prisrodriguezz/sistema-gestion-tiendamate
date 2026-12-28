@@ -6,7 +6,7 @@ use CodeIgniter\Model;
 class categoria_model extends Model{
     protected $table = 'categorias';
     protected $primaryKey = 'id_categoria';
-    protected $allowedFields = ['nombre_categoria', 'activo', 'created_at'];
+    protected $allowedFields = ['nombre_categoria', 'activo'];
 
     //trae todas las categorías de la tabla Categorías
     public function getCategorias()

@@ -54,6 +54,7 @@
         <div class="col-sm-12 col-md-12 col-lg-6 col-xl-6 mx-6">
             <p class="fw-semibold" style="font-size: 27px;">Escribinos un mensaje</p>
             <form class="row g-3" action="<?php echo base_url('enviar-consulta'); ?>" method="post">
+                <?= csrf_field() ?>
 
                 <div class="col-md-6">
                     <label for="seleccOpciones" class="form-label">Seleccionar:</label>
@@ -144,6 +145,7 @@
         <div class="col-sm-12 col-md-12 col-lg-6 col-xl-6 mx-6">
             <p class="fw-semibold" style="font-size: 27px;">Escribinos un mensaje</p>
             <form class="row g-3" action="<?php echo base_url('enviar-consulta-visitante'); ?>" method="post">
+                <?= csrf_field() ?>
 
                 <div class="col-md-12">
                     <label for="nombre" class="form-label">Nombre</label>

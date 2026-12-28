@@ -28,6 +28,7 @@
             <!-- Fila para agregar nueva categoría -->
             <tr class="prueba">
                 <form method="POST" action="<?php echo base_url('enviar-categoria'); ?>">
+                    <?= csrf_field() ?>
                     <td><!-- ID será asignado automáticamente por la base de datos --></td>
                     <td><input type="text" name="nombre_categoria" id= "nombre_categoria" placeholder="Agregar nueva categoría" required></td>
                     <!-- Error -->
@@ -55,25 +56,31 @@
 
                 <!--Detalles de categoria-->
                 <tr>
-                    <th><?php echo $categoria['id_categoria'] ?></th>
-                    <th><?php echo $categoria['nombre_categoria'] ?></th>
+                    <th><?php echo esc($categoria['id_categoria']) ?></th>
+                    <th><?php echo esc($categoria['nombre_categoria']) ?></th>
                     <!--mostrar "SI" si el valor de activo es 1 y "NO" si es 0-->
                     <th><?php echo $categoria['activo'] == "1" ? "SI" : "NO"; ?></th>
-                    <th><?php echo $productos_por_categoria[$categoria['id_categoria']]; ?></th>
+                    <th><?php echo esc($productos_por_categoria[$categoria['id_categoria']]); ?></th>
                     <!--Acciones-->
                     <th>
                         <?php if ($categoria['activo'] == "1"): ?>
 
                             <button type="button" class="btn btn-warning mb-2 edit-btn" data-bs-toggle="modal" data-bs-target="#editModal"
-                            data-id="<?php echo $categoria['id_categoria']; ?>"
-                            data-nombre="<?php echo $categoria['nombre_categoria']; ?>"
-                            data-activo="<?php echo $categoria['activo']; ?>">
+                            data-id="<?php echo esc($categoria['id_categoria'], 'attr'); ?>"
+                            data-nombre="<?php echo esc($categoria['nombre_categoria'], 'attr'); ?>"
+                            data-activo="<?php echo esc($categoria['activo'], 'attr'); ?>">
                             <i class="fa-solid fa-pen-to-square"></i> Editar
                             </button>
 
-                            <a href="<?php echo base_url();?>eliminar-categoria/<?php echo $categoria['id_categoria'];?>" class="btn btn-danger mb-2"><i class="fa-solid fa-trash"></i> Dar de baja</a>
+                            <form method="post" action="<?php echo base_url('eliminar-categoria/' . $categoria['id_categoria']); ?>" class="d-inline">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-danger mb-2"><i class="fa-solid fa-trash"></i> Dar de baja</button>
+                            </form>
                         <?php elseif ($categoria['activo'] == "0"): ?>
-                            <a href="<?php echo base_url();?>restaurar-categoria/<?php echo $categoria['id_categoria'];?>" class="btn btn-success mb-2"><i class="fa-solid fa-trash-arrow-up"></i> Restaurar</a>
+                            <form method="post" action="<?php echo base_url('restaurar-categoria/' . $categoria['id_categoria']); ?>" class="d-inline">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-success mb-2"><i class="fa-solid fa-trash-arrow-up"></i> Restaurar</button>
+                            </form>
                         <?php endif; ?>
                     </th>
                 </tr>       
@@ -103,6 +110,7 @@
       </div>
       <div class="modal-body">
         <form id="editForm" method="post" action="<?php echo base_url('editar-categoria/' . $categoria['id_categoria']);?>">
+          <?= csrf_field() ?>
           <input type="hidden" id="editId" name="id_categoria">
           <div class="form-group">
             <label for="editNombreCategoria">Nombre de la categoría</label>

@@ -1,7 +1,6 @@
 <!-- Validación -->
 <div>
         <!--recuperamos datos con la función Flashdata para mostrarlos-->
-        <?= csrf_field(); ?>
 
         <?php if (session()->getFlashdata('success')) {
             echo "
@@ -22,6 +21,7 @@
         <div class="col-sm-12 col-md-7 col-lg-7 col-xl-7 mx-7">
 
             <form class="row g-3" action="<?php echo base_url('editar-producto/' . $producto['id_producto']); ?>" method="post" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                 <div class="col-md-12">
                     <label for="nombreProducto" class="form-label">Nombre producto</label>
                     <input name="nombre_producto" id="nombre_producto" type="text" class="form-control" value="<?= set_value('nombre_producto', $producto['nombre_producto']); ?>" required>
@@ -38,8 +38,8 @@
                         <option selected disabled>-- Seleccionar categoria --</option>
                         <?php foreach ($categorias as $categoria) : ?>
                             <?php if ($categoria['activo'] == "1") : ?>
-                                <option value="<?= $categoria['id_categoria'] ?>" <?= set_select('categoria_id', $categoria['id_categoria'], $categoria['id_categoria'] == $producto['categoria_id']); ?>>
-                                    <?= $categoria['id_categoria'] ?>-<?= $categoria['nombre_categoria'] ?>
+                                <option value="<?= esc($categoria['id_categoria'], 'attr') ?>" <?= set_select('categoria_id', $categoria['id_categoria'], $categoria['id_categoria'] == $producto['categoria_id']); ?>>
+                                    <?= esc($categoria['id_categoria']) ?>-<?= esc($categoria['nombre_categoria']) ?>
                                 </option>
                             <?php endif ?>
                         <?php endforeach ?>

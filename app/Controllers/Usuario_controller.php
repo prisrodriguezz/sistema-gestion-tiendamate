@@ -1,23 +1,16 @@
 <?php
 namespace App\Controllers;
-Use App\Models\usuario_Model;
-Use App\Models\perfil_Model;
-use CodeIgniter\Controller;
-use Config\Database; 
+use App\Models\usuario_model;
+use App\Models\perfil_model;
+use Config\Database;
 
-class Usuario_controller extends Controller{
+class Usuario_controller extends BaseController{
 
-    public function __construct(){
-           helper(['form', 'url', 'validacionPersonalizada']);
-    }
+    protected $helpers = ['url', 'form', 'validacionPersonalizada'];
     
     public function create() {
-        
         $data['titulo'] = 'Registrate - Mates Norestes';
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/registro');
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/registro', $data);
     }
  
     public function formValidation() {
@@ -106,11 +99,10 @@ class Usuario_controller extends Controller{
         }
 
         if (!$input) { //si la validacion no es exitosa 
-            $data['titulo'] = 'Registrate - Mates Norestes';
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas2/registro', ['validation' => $this->validator]);
-            echo view('Plantillas/footer');
+            return $this->render('Plantillas2/registro', [
+                'titulo' => 'Registrate - Mates Norestes',
+                'validation' => $this->validator,
+            ]);
 
         } else { //si la validacion es exitosa
             //guarda los datos en la BD
@@ -179,34 +171,41 @@ class Usuario_controller extends Controller{
     {
         $usuarioModel = new usuario_model();
 
-        // Obtener todos los usuarios con la descripcion (cliente/Admin) asociada
-        // Ordenar los usuarios por el ID en orden ascendente
-        $data['usuarios'] = $usuarioModel->select('usuarios.*, perfiles.descripcion as descripcion')
-        ->join('perfiles', 'usuarios.perfil_id = perfiles.id_perfil')
-        ->orderBy('usuarios.id_usuario', 'ASC')
-        ->findAll();
+        $search = trim((string) ($this->request->getGet('search') ?? ''));
+        $filter = (string) ($this->request->getGet('select') ?? '');
 
+        $query = $usuarioModel->select('usuarios.*, perfiles.descripcion as descripcion')
+            ->join('perfiles', 'usuarios.perfil_id = perfiles.id_perfil')
+            ->where('usuarios.baja', 'NO')
+            ->orderBy('usuarios.id_usuario', 'ASC');
+
+        if ($search !== '') {
+            $query->like('usuarios.nombre_usuario', $search);
+        }
+
+        if ($filter !== '') {
+            $query->where('usuarios.perfil_id', $filter);
+        }
+
+        $data['usuarios'] = $query->findAll();
+        $data['search'] = $search;
+        $data['select'] = $filter;
         $data['titulo'] = 'Lista Usuarios - Mates Norestes';
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/usuarios/crud_usuarios');
-        echo view('Plantillas/footer');
+
+        return $this->render('Plantillas2/usuarios/crud_usuarios', $data);
     }
 
     //lista de usuarios dados de baja
     public function ver_eliminados(){
 
         $usuarioModel = new usuario_model();
-        $data['usuarios'] = $usuarioModel ->findAll();
+        $data['usuarios'] = $usuarioModel->findAll();
 
         $perfilModel = new perfil_model();
-        $data['perfiles'] = $perfilModel ->findAll();
+        $data['perfiles'] = $perfilModel->findAll();
 
         $data['titulo'] = 'Usuarios dados de baja - Mates Norestes';
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/usuarios/baja_usuario');
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/usuarios/baja_usuario', $data);
     }
 
     //dar de baja un usuario

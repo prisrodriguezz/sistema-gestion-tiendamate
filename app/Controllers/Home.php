@@ -19,7 +19,7 @@ class Home extends BaseController
     public function catalogoEnConstruccion()
     {
         $data['titulo'] = 'Catálogo - Mates Norestes';
-        return view('Plantillas/encabezado', $data).view('Plantillas/nav').view('Plantillas/catalogo').view('Plantillas/footer');
+        return view('Plantillas/encabezado', $data).view('Plantillas/nav').view('Plantillas/catalogoEnConstruccion').view('Plantillas/footer');
     }
 
     public function comercializacion()

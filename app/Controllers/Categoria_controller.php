@@ -1,37 +1,14 @@
 <?php
 namespace App\Controllers;
 
-use App\Models\producto_model;
-Use App\Models\usuario_model;
 use App\Models\categoria_model;
-use CodeIgniter\Controller;
 
-class Categoria_controller extends Controller{
-    public function __construct(){
-        helper(['form', 'url']);
-    }
+class Categoria_controller extends BaseController{
 
     //mostrar las categorias en lista
     public function lista_categorias()
     {
-        $categoriaModel = new categoria_model();
-        $data['categorias'] = $categoriaModel->orderBy('id_categoria', 'ASC')->findAll();
-
-        // Obtener la cantidad de productos por categoría para cada categoría
-        $productos_por_categoria = [];
-        foreach ($data['categorias'] as $categoria) {
-            $productos_por_categoria[$categoria['id_categoria']] = $categoriaModel->obtenerCantidadProductosPorCategoria($categoria['id_categoria']);
-        }
-        $data['productos_por_categoria'] = $productos_por_categoria;
-
-        // Pasar la instancia de $categoriaModel a la vista
-        $data['categoriaModel'] = $categoriaModel;
-
-        $dato['titulo'] = 'Lista Categorias - Mates Norestes';
-        echo view('Plantillas/encabezado', $dato);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/categorias/categorias_view', $data);
-        echo view('Plantillas/footer');
+        return $this->renderCategoriasView();
     }
 
     //crea nueva categoria
@@ -66,31 +43,9 @@ class Categoria_controller extends Controller{
 
             session()->setFlashdata('success', 'Nueva categoria ingresada con exito!');
             return redirect()->to('view-lista-categorias');
-            //return $this->response->redirect(site_url('view-lista-categorias'));
-        } else {
-
-            $categoriaModel = new categoria_model();
-            $data['categorias'] = $categoriaModel->orderBy('id_categoria', 'ASC')->findAll();
-
-            // Obtener la cantidad de productos por categoría para cada categoría
-            $productos_por_categoria = [];
-            foreach ($data['categorias'] as $categoria) {
-                $productos_por_categoria[$categoria['id_categoria']] = $categoriaModel->obtenerCantidadProductosPorCategoria($categoria['id_categoria']);
-            }
-            $data['productos_por_categoria'] = $productos_por_categoria;
-
-            // Pasar la instancia de $categoriaModel a la vista
-            $data['categoriaModel'] = $categoriaModel;
-
-            // Pasar el validador a la vista
-            $data['validation'] = $this->validator;
-
-            $data['titulo'] = 'Error - Mates Norestes';
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas2/categorias/categorias_view', $data);
-            echo view('Plantillas/footer');
         }
+
+        return $this->renderCategoriasView(['validation' => $this->validator], 'Error - Mates Norestes');
     }
 
     // Editar categoría existente
@@ -125,30 +80,29 @@ class Categoria_controller extends Controller{
     
             session()->setFlashdata('success', 'Categoría actualizada con éxito!');
             return redirect()->to('view-lista-categorias');
-            //return $this->response->redirect(site_url('view-lista-categorias'));
-        } else {
-            $categoriaModel = new categoria_model();
-            $data['categorias'] = $categoriaModel->orderBy('id_categoria', 'ASC')->findAll();
-
-            // Obtener la cantidad de productos por categoría para cada categoría
-            $productos_por_categoria = [];
-            foreach ($data['categorias'] as $categoria) {
-                $productos_por_categoria[$categoria['id_categoria']] = $categoriaModel->obtenerCantidadProductosPorCategoria($categoria['id_categoria']);
-            }
-            $data['productos_por_categoria'] = $productos_por_categoria;
-
-            // Pasar la instancia de $categoriaModel a la vista
-            $data['categoriaModel'] = $categoriaModel;
-
-            // Pasar el validador a la vista
-            $data['validation'] = $this->validator;
-
-            $data['titulo'] = 'Error - Mates Norestes';
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas2/categorias/categorias_view', $data);
-            echo view('Plantillas/footer');
         }
+
+        return $this->renderCategoriasView(['validation' => $this->validator], 'Error - Mates Norestes');
+    }
+
+    private function renderCategoriasView(array $extraData = [], string $titulo = 'Lista Categorias - Mates Norestes'): string
+    {
+        $categoriaModel = new categoria_model();
+        $categorias = $categoriaModel->orderBy('id_categoria', 'ASC')->findAll();
+
+        $productos_por_categoria = [];
+        foreach ($categorias as $categoria) {
+            $productos_por_categoria[$categoria['id_categoria']] = $categoriaModel->obtenerCantidadProductosPorCategoria($categoria['id_categoria']);
+        }
+
+        $data = array_merge([
+            'categorias' => $categorias,
+            'productos_por_categoria' => $productos_por_categoria,
+            'categoriaModel' => $categoriaModel,
+            'titulo' => $titulo,
+        ], $extraData);
+
+        return $this->render('Plantillas2/categorias/categorias_view', $data);
     }
 
     //eliminar una categoria 

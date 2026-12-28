@@ -26,7 +26,7 @@
                     <option value="todos" <?= $selectedCategory == 'todos' ? 'selected' : '' ?>>Todos los productos</option>
                     <?php foreach($categorias as $categoria): ?>
                         <?php if ($categoria['cantidad_productos'] > 0): ?>
-                            <option value="<?= $categoria['id_categoria'] ?>" <?= $selectedCategory == $categoria['id_categoria'] ? 'selected' : '' ?>><?= $categoria['nombre_categoria'] ?></option>
+                            <option value="<?= esc($categoria['id_categoria'], 'attr') ?>" <?= $selectedCategory == $categoria['id_categoria'] ? 'selected' : '' ?>><?= esc($categoria['nombre_categoria']) ?></option>
                         <?php endif; ?>
                     <?php endforeach; ?>
                 </select>
@@ -44,13 +44,14 @@
                     <div class="d-flex justify-content-center">
 
                         <form id="form-<?= $producto['id_producto'] ?>" action="<?php echo base_url();?>agregar-al-carrito/<?php echo $producto['id_producto'];?>" method="post">
+                            <?= csrf_field() ?>
                             
                             <div class="card card-catalogo" style="width: 300px; height: 450px;" data-bs-product-id="<?= $producto['id_producto'] ?>">
                                 
-                                <img class="card-img-top-catalogo" style="width: calc(100% - 20px); height: 250px; object-fit: cover; margin: 10px; border-radius: 15px;" src="assets\uploads\<?= $producto['url_imagen']?>">
+                                <img class="card-img-top-catalogo" style="width: calc(100% - 20px); height: 250px; object-fit: cover; margin: 10px; border-radius: 15px;" src="<?= base_url('assets/uploads/' . $producto['url_imagen']) ?>">
                                 
                                 <div class="card-body card-body-catalogo text-center" style="padding-bottom: 0;">
-                                    <h4 class="card-title sans-serif" style="font-size: 22px; color:#592B02; overflow: hidden;"><?php echo strtoupper($producto['nombre_producto'])?></h4>
+                                    <h4 class="card-title sans-serif" style="font-size: 22px; color:#592B02; overflow: hidden;"><?php echo esc(strtoupper($producto['nombre_producto'])) ?></h4>
                                 </div>
 
                                 <div class="d-flex justify-content-around" style="margin-top: 0; margin-bottom: 0; display: flex; justify-content: space-around; align-items: center;">
@@ -78,20 +79,20 @@
                     <div class="modal-dialog">
                         <div class="modal-content text-dark" style="background-color: #ACBB78;">
                             <div class="modal-header">
-                                <h5 class="modal-title sans-serif" style="color:#592B02; overflow: hidden;" id="productoModalLabel<?= $producto['id_producto'] ?>"><?= strtoupper($producto['nombre_producto']) ?></h5>
+                                <h5 class="modal-title sans-serif" style="color:#592B02; overflow: hidden;" id="productoModalLabel<?= $producto['id_producto'] ?>"><?= esc(strtoupper($producto['nombre_producto'])) ?></h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="text-center">
-                                            <img src="assets/uploads/<?= $producto['url_imagen'] ?>" class="img-fluid mb-3" style="object-fit: cover; border-radius: 15px; max-height: 450px;" alt="<?= $producto['nombre_producto'] ?>">
+                                            <img src="<?= base_url('assets/uploads/' . $producto['url_imagen']) ?>" class="img-fluid mb-3" style="object-fit: cover; border-radius: 15px; max-height: 450px;" alt="<?= esc($producto['nombre_producto'], 'attr') ?>">
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div style="text-align: justify;">
-                                            <p>Descripción del producto: <br><strong><?= $producto['descripcion'] ?></strong></p>
-                                            <p>Productos disponibles: <?= $producto['stock'] ?></p>
+                                            <p>Descripción del producto: <br><strong><?= esc($producto['descripcion']) ?></strong></p>
+                                            <p>Productos disponibles: <?= esc($producto['stock']) ?></p>
                                             <p class="text-end" style="font-size: 25px; color:#592B02;"><strong>$ <?= $precioFormateado ?></strong></p>
                                         </div>
                                         <?php if(session()->perfil_id != "2" && session()->perfil_id != "1") : ?>

@@ -1,17 +1,9 @@
 <?php
 namespace App\Controllers;
-Use App\Models\producto_model;
-Use App\Models\categoria_model;
-use CodeIgniter\Controller;
-use Config\Database; 
+use App\Models\producto_model;
+use App\Models\categoria_model;
 
-class Producto_controller extends Controller{
-    public function __construct(){
-        helper(['form', 'url']);
-
-        // Carga el servicio de validación
-        $this->validator = \Config\Services::validation();
-    }
+class Producto_controller extends BaseController{
 
     //Muestra los productos en lista
     public function lista_productos()
@@ -21,8 +13,8 @@ class Producto_controller extends Controller{
         $categorias = $categoriaModel->findAll();
 
         // Filtra por categoría seleccionada y por nombre de producto
-        $selectedCategory = isset($_GET['categoria']) ? $_GET['categoria'] : 'todos';
-        $searchTerm = isset($_GET['search']) ? $_GET['search'] : '';
+        $selectedCategory = $this->request->getGet('categoria') ?? 'todos';
+        $searchTerm = $this->request->getGet('search') ?? '';
 
         $query = $productoModel->select('productos.*, categorias.nombre_categoria as nombre_categoria')
         ->join('categorias', 'productos.categoria_id = categorias.id_categoria')
@@ -44,10 +36,7 @@ class Producto_controller extends Controller{
         $data['productos'] = $productos;
         $data['titulo'] = 'Lista Productos - Mates Norestes';
 
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/productos/crud_productos');
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/productos/crud_productos', $data);
     }
 
     //Muestra la vista "Agregar nuevo producto"
@@ -61,90 +50,13 @@ class Producto_controller extends Controller{
         $data['categorias'] = $categoriaModel->orderBy('id_categoria', 'DESC')->findAll();
     
         $data['titulo'] = 'Agregar producto - Mates Norestes';
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/productos/alta_producto');
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/productos/alta_producto', $data);
     }
  
     //Valida y agrega un nuevo producto a la BD
     public function alta_producto(){
 
-        //validaciones
-        $rules = [
-            'nombre_producto' => [
-                'label' => 'nombre',
-                'rules'  => 'required|min_length[3]|max_length[50]',
-                'errors' => [
-                    'required' => 'El {field} es obligatorio.',
-                    'min_length' => 'Debes colocar un {field} de al menos {param} caracteres.',
-                    'max_length' => 'El {field} no puede exceder de {param} caracteres.',
-                ],
-            ],
-            'categoria_id' => [
-                'label' => 'categoria',
-                'rules'  => 'required|min_length[1]',
-                'errors' => [
-                    'required' => 'La {field} es obligatoria.',
-                ],
-            ],
-            'precio'=> [
-                'label' => 'precio',
-                'rules'  => 'required|decimal|greater_than[0]|max_length[10]',
-                'errors' => [
-                    'required' => 'El {field} es obligatorio.',
-                    'decimal' => 'El {field} debe ser un número decimal válido.',
-                    'greater_than' => 'El {field} debe ser mayor que 0.',
-                    'max_length' => 'El {field} no puede exceder los 10 dígitos en total, incluidos los decimales.',
-                ],
-            ],
-            'precio_venta' => [
-                'label' => 'precio de venta',
-                'rules'  => 'required|decimal|greater_than[0]|max_length[10]',
-                'errors' => [
-                    'required' => 'El {field} es obligatorio.',
-                    'decimal' => 'El {field} debe ser un número decimal válido.',
-                    'greater_than' => 'El {field} debe ser mayor que 0.',
-                    'max_length' => 'El {field} no puede exceder los 10 dígitos en total, incluidos los decimales.',
-                ],
-            ],
-            'stock' => [
-                'label' => 'stock',
-                'rules'  => 'required|integer|greater_than_equal_to[0]',
-                'errors' => [
-                    'required' => 'El {field} es obligatorio.',
-                    'integer' => 'El {field} debe ser un número entero.',
-                    'greater_than_equal_to' => 'El {field} debe ser igual o mayor que 0.',
-                ],
-            ],
-            'stock_min' => [
-                'label' => 'stock mínimo',
-                'rules'  => 'required|integer|greater_than_equal_to[0]',
-                'errors' => [
-                    'required' => 'El {field} es obligatorio.',
-                    'integer' => 'El {field} debe ser un número entero.',
-                    'greater_than_equal_to' => 'El {field} debe ser igual o mayor que 0.',
-                ],
-            ],
-            'descripcion' => [
-                'label' => 'descripción',
-                'rules'  => 'required|min_length[3]|max_length[200]',
-                'errors' => [
-                    'required' => 'La {field} es obligatoria.',
-                    'min_length' => 'La {field} debe tener al menos {param} caracteres.',
-                    'max_length' => 'La {field} no puede exceder de {param} caracteres.',
-                ],
-            ],
-            'url_imagen' => [
-                'label' => 'imagen',
-                'rules' => 'uploaded[url_imagen]|mime_in[url_imagen,image/gif,image/png,image/jpeg]|max_size[url_imagen,2048]',
-                'errors' => [
-                    'uploaded' => 'La {field} es obligatoria.',
-                    'mime_in' => 'La {field} debe ser una imagen de tipo gif, png o jpeg.',
-                    'max_size' => 'La {field} no puede exceder los 2 MB.',
-                ],
-            ],
-        ];
+        $rules = $this->getProductoValidationRules(true);
 
         $producto = new producto_model();
 
@@ -158,8 +70,8 @@ class Producto_controller extends Controller{
             //Se genera un nombre aleatorio para la imagen.
             $nombre_aleatorio = $img->getRandomName();
 
-            //La imagen se mueve a la carpeta 'assets/uploads' en la ruta raíz del proyecto.
-            $img->move(ROOTPATH . 'assets/uploads', $nombre_aleatorio);
+            //La imagen se mueve a la carpeta 'public/assets/uploads'.
+            $img->move(FCPATH . 'assets/uploads', $nombre_aleatorio);
 
             $data = [
                 'nombre_producto' => $this->request->getVar('nombre_producto'),
@@ -182,13 +94,11 @@ class Producto_controller extends Controller{
 
         }else{ //error en la validacion
             $categoriaModel = new categoria_model();
-            $data['categorias'] = $categoriaModel->orderBy('id_categoria', 'DESC')->findAll();
-    
-            $dato['titulo'] = 'Error - Mates Norestes';
-                echo view('Plantillas/encabezado', $dato);
-                echo view('Plantillas/nav');
-                echo view('Plantillas2/productos/alta_producto', ['validation' => $this->validator,'categorias' => $data['categorias'],]);
-                echo view('Plantillas/footer');
+            return $this->render('Plantillas2/productos/alta_producto', [
+                'titulo' => 'Error - Mates Norestes',
+                'validation' => $this->validator,
+                'categorias' => $categoriaModel->orderBy('id_categoria', 'DESC')->findAll(),
+            ]);
         }
     }
 
@@ -226,10 +136,7 @@ class Producto_controller extends Controller{
         ->findAll();
 
         $data['titulo'] = 'Productos dados de baja - Mates Norestes';
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/productos/baja_producto');
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/productos/baja_producto', $data);
     }
 
     //vista para editar productos
@@ -243,17 +150,57 @@ class Producto_controller extends Controller{
 
         $data['titulo'] = 'Modificar producto - Mates Norestes';
 
-        //$data['validation'] = \Config\Services::validation();
-
-        echo view('Plantillas/encabezado', $data);
-        echo view('Plantillas/nav');
-        echo view('Plantillas2/productos/editar_producto', $data);
-        echo view('Plantillas/footer');
+        return $this->render('Plantillas2/productos/editar_producto', $data);
     }
 
     //editar producto
     public function editar_producto($id=null){
-        //validaciones
+        $imagen = $this->request->getFile('url_imagen');
+        $hasNewImage = $imagen !== null && $imagen->isValid() && ! $imagen->hasMoved();
+
+        $rules = $this->getProductoValidationRules($hasNewImage);
+
+        if ($this->validate($rules)) {
+            $producto = new producto_model();
+
+            // Obtiene los datos del formulario
+            $data = [
+                'nombre_producto' => $this->request->getPost('nombre_producto'),
+                'categoria_id' => $this->request->getPost('categoria_id'),
+                'precio' => $this->request->getPost('precio'),
+                'precio_venta' => $this->request->getPost('precio_venta'),
+                'stock' => $this->request->getPost('stock'),
+                'stock_min' => $this->request->getPost('stock_min'),
+                'descripcion' => $this->request->getPost('descripcion')
+            ];
+
+            // Si se proporciona una imagen, la procesa
+            if ($hasNewImage) {
+                $nombre_aleatorio = $imagen->getRandomName();
+                $imagen->move(FCPATH . 'assets/uploads', $nombre_aleatorio);
+                $data['url_imagen'] = $nombre_aleatorio;
+            }
+
+            $producto->update($id, $data);
+
+            session()->setFlashdata('success', 'Producto modificado con exito!');
+            return redirect()->to('crud-productos');
+        } else {
+            $productoModel = new producto_model();
+            $data['producto'] = $productoModel->find($id);
+            $data['validation'] = $this->validator;
+
+            $categoriaModel = new categoria_model();
+            $data['categorias'] = $categoriaModel->orderBy('id_categoria', 'DESC')->findAll();
+    
+            $data['titulo'] = 'Error - Mates Norestes';
+            return $this->render('Plantillas2/productos/editar_producto', $data);
+        }
+
+    }
+
+    private function getProductoValidationRules(bool $requireImage): array
+    {
         $rules = [
             'nombre_producto' => [
                 'label' => 'nombre',
@@ -320,8 +267,7 @@ class Producto_controller extends Controller{
             ],
         ];
 
-        // Verifica si se proporciona una imagen
-        if (!empty($_FILES['url_imagen']['name'])) {
+        if ($requireImage) {
             $rules['url_imagen'] = [
                 'label' => 'imagen',
                 'rules' => 'uploaded[url_imagen]|mime_in[url_imagen,image/gif,image/png,image/jpeg]|max_size[url_imagen,2048]',
@@ -333,47 +279,7 @@ class Producto_controller extends Controller{
             ];
         }
 
-        $this->validator->setRules($rules);
-
-        if ($this->validator->withRequest($this->request)->run()) {
-            $producto = new producto_model();
-
-            // Obtiene los datos del formulario
-            $data = [
-                'nombre_producto' => $this->request->getPost('nombre_producto'),
-                'categoria_id' => $this->request->getPost('categoria_id'),
-                'precio' => $this->request->getPost('precio'),
-                'precio_venta' => $this->request->getPost('precio_venta'),
-                'stock' => $this->request->getPost('stock'),
-                'stock_min' => $this->request->getPost('stock_min'),
-                'descripcion' => $this->request->getPost('descripcion')
-            ];
-
-            // Si se proporciona una imagen, la procesa
-            if (!empty($_FILES['url_imagen']['name'])) {
-                $imagen = $this->request->getFile('url_imagen');
-                $nombre_aleatorio = $imagen->getRandomName();
-                $imagen->move(ROOTPATH.'assets/uploads', $nombre_aleatorio);
-                $data['url_imagen'] = $nombre_aleatorio;
-            }
-
-            $producto->update($id, $data);
-
-            session()->setFlashdata('success', 'Producto modificado con exito!');
-            return redirect()->to('crud-productos');
-        } else {
-            $data['validation'] = $this->validator;
-
-            $categoriaModel = new categoria_model();
-            $data['categorias'] = $categoriaModel->orderBy('id_categoria', 'DESC')->findAll();
-    
-            $data['titulo'] = 'Error - Mates Norestes';
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas2/productos/editar_producto', $data);
-            echo view('Plantillas/footer');
-        }
-
+        return $rules;
     }
 
     //vista productos de catalogo
@@ -419,17 +325,9 @@ class Producto_controller extends Controller{
         ];
     
         if (empty($productos)) {
-            // Si no hay productos, muestra "catalogo en construcción"
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas/catalogoEnConstruccion');
-            echo view('Plantillas/footer');
-        } else {
-            // Si hay productos, muestra el catálogo
-            echo view('Plantillas/encabezado', $data);
-            echo view('Plantillas/nav');
-            echo view('Plantillas2/productos/catalogo_producto', $data);
-            echo view('Plantillas/footer');
+            return $this->render('Plantillas/catalogoEnConstruccion', $data);
         }
+
+        return $this->render('Plantillas2/productos/catalogo_producto', $data);
     }
 }

@@ -1,6 +1,5 @@
 <div>
         <!--recuperamos datos con la función Flashdata para mostrarlos-->
-        <?= csrf_field(); ?>
 
         <?php if (session()->getFlashdata('success')) {
             echo "
@@ -51,17 +50,20 @@
 
                 <!--Detalles del producto-->
                 <tr>
-                    <th><?php echo $producto['id_producto']?></th>
-                    <th><?php echo $producto['nombre_producto']?></th>
-                    <th><?php echo $producto['nombre_categoria']?></th>
+                    <th><?php echo esc($producto['id_producto']) ?></th>
+                    <th><?php echo esc($producto['nombre_producto']) ?></th>
+                    <th><?php echo esc($producto['nombre_categoria']) ?></th>
                     <th><?= $precioFormateado2 ?></th>
                     <th><?= $precioFormateado ?></th>
-                    <th><?php echo $producto['stock']?></th>
-                    <th><img height="80px" src="assets\uploads\<?= $producto['url_imagen']?>"></th>
+                    <th><?php echo esc($producto['stock']) ?></th>
+                    <th><img height="80px" src="<?= base_url('assets/uploads/' . $producto['url_imagen']) ?>"></th>
 
                     <!--Acciones-->
                     <th>
-                        <a href="<?php echo base_url();?>restaurar-producto/<?php echo $producto['id_producto'];?>" class="btn btn-success"><i class="fa-solid fa-trash-arrow-up"></i> Restaurar</a>
+                        <form method="post" action="<?php echo base_url('restaurar-producto/' . $producto['id_producto']); ?>" class="d-inline">
+                            <?= csrf_field() ?>
+                            <button type="submit" class="btn btn-success"><i class="fa-solid fa-trash-arrow-up"></i> Restaurar</button>
+                        </form>
                     </th>
                 </tr>
 

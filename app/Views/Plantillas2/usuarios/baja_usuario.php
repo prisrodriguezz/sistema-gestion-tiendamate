@@ -36,26 +36,29 @@
             
                     <!--Detalles del producto-->
                     <tr>
-                        <th><?php echo $usuario['id_usuario']?></th>
-                        <th><?php echo $usuario['nombre']?></th>
-                        <th><?php echo $usuario['apellido']?></th>
-                        <th><?php echo $usuario['nombre_usuario']?></th>
-                        <th><?php echo $usuario['email']?></th>
-                        <th><?php echo $usuario['telefono']?></th>
+                        <th><?php echo esc($usuario['id_usuario']) ?></th>
+                        <th><?php echo esc($usuario['nombre']) ?></th>
+                        <th><?php echo esc($usuario['apellido']) ?></th>
+                        <th><?php echo esc($usuario['nombre_usuario']) ?></th>
+                        <th><?php echo esc($usuario['email']) ?></th>
+                        <th><?php echo esc($usuario['telefono']) ?></th>
 
                         <!--recorre un array de perfiles y compara el perfil_id de cada usuario con el id_perfil de cada perfil.
                         Si encuentra un perfil que coincida con el perfil_id del usuario, imprime la descripción del perfil-->
                         <?php foreach ($perfiles as $perfil) : ?>
                             <?php if ($usuario['perfil_id'] == $perfil['id_perfil']) : ?>
                                 <th>
-                                    <?= $perfil['descripcion'] ?>
+                                    <?= esc($perfil['descripcion']) ?>
                                 </th>
                             <?php endif ?>
                         <?php endforeach ?>
 
                         <!--Acciones-->
                         <th>
-                            <a href="<?php echo base_url();?>restaurar-usuario/<?php echo $usuario['id_usuario'];?>" class="btn btn-success"><i class="fa-solid fa-trash-arrow-up"></i> Restaurar</a>
+                            <form method="post" action="<?php echo base_url('restaurar-usuario/' . $usuario['id_usuario']); ?>" class="d-inline">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn btn-success"><i class="fa-solid fa-trash-arrow-up"></i> Restaurar</button>
+                            </form>
                         </th>
                     </tr>
              

@@ -15,11 +15,11 @@
                 <div class="col-md-6">
                     <br>
                     <h6>Nº COMPRA</h6>
-                    <p>#<?php echo strtoupper($cabecera_id)?></p>
+                    <p>#<?php echo esc(strtoupper($cabecera_id))?></p>
                     <h6>CLIENTE</h6>
-                    <p><?php echo strtoupper($nombre_apellido)?> - <?php echo $email?></p>
+                    <p><?php echo esc(strtoupper($nombre_apellido))?> - <?php echo esc($email)?></p>
                     <h6>FECHA</h6>
-                    <p><?php echo $fecha?></p>
+                    <p><?php echo esc($fecha)?></p>
                 </div>
             </div>
             <hr>
@@ -45,11 +45,11 @@
                             <tr>
                                 <?php foreach ($productos as $producto) : ?>
                                     <?php if ($producto['id_producto'] == $item['producto_id']) : ?>
-                                        <td><?php echo $producto['nombre_producto'] ?></td>
+                                        <td><?php echo esc($producto['nombre_producto']) ?></td>
                                     <?php endif ?>
                                 <?php endforeach ?>
                             
-                            <td><?php echo $item['cantidad'] ?></td>
+                            <td><?php echo esc($item['cantidad']) ?></td>
                             <td>$ <?= $precioFormateado ?></td>
                             <td>$ <?= $subtotalFormateado ?></td>
                         </tr>

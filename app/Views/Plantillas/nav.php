@@ -42,7 +42,7 @@
                     <!--Boton cerrar sesion y ver perfil--> 
                     <div class= "d-none d-lg-flex" style="float: right;" id="BotonLoginCerrarSesion"> <!--en pantallas md, sm, xs se oculta-->
                         <span> <a style="color: black;"><i class="fa-regular fa-circle-user fa-lg"></i></a>
-                        <a href="" data-bs-toggle="modal" data-bs-target="#detallePerfil<?= $idUsuario ?>" style="color: black; text-decoration: none; margin:5px;">¡Hola, <?php echo $nombre; ?>!</a> | <a href="<?php echo base_url('cerrar-inicio'); ?>" style="color: black; text-decoration: none; margin:5px;"> Cerrar sesión</a></span>
+                        <a href="" data-bs-toggle="modal" data-bs-target="#detallePerfil<?= esc($idUsuario, 'attr') ?>" style="color: black; text-decoration: none; margin:5px;">¡Hola, <?php echo esc($nombre); ?>!</a> | <a href="<?php echo base_url('cerrar-inicio'); ?>" style="color: black; text-decoration: none; margin:5px;"> Cerrar sesión</a></span>
 
                     </div>
 
@@ -60,7 +60,7 @@
     </div>
 
     <!--MODAL DETALLES DE PERFIL-->
-    <div class="modal fade" id="detallePerfil<?= $idUsuario ?>" tabindex="-1" aria-labelledby="detallePerfilLabel" aria-hidden="true">
+    <div class="modal fade" id="detallePerfil<?= esc($idUsuario, 'attr') ?>" tabindex="-1" aria-labelledby="detallePerfilLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -70,21 +70,21 @@
                 <div class="modal-body">
                     <div class="col-sm-10 col-md-10 col-lg-12 col-xl-12 mx-12 justify-content-center">
                         <div class="col-md-12" style="text-align: center; font-size:23px; text-transform: uppercase; font-weight: bold; font-family: Georgia;">
-                            <label for="usuario" class="form-label"> <?php echo $nombre; ?> <?php echo $apellido; ?></label>
+                            <label for="usuario" class="form-label"> <?php echo esc($nombre); ?> <?php echo esc($apellido); ?></label>
                         </div>
 
                         <div class="row justify-content-justify">
                             <div class="col-md-6 mt-2">
-                                <label for="usuario" class="form-label"> <strong>Usuario:</strong> <h6 style="margin:5px;">@<?php echo $usuario; ?></h6></label>
+                                <label for="usuario" class="form-label"> <strong>Usuario:</strong> <h6 style="margin:5px;">@<?php echo esc($usuario); ?></h6></label>
                             </div>
 
                             <div class="col-md-6 mt-2">
-                                <label for="usuario" class="form-label"> <strong>Email:</strong> <h6 style="margin:5px;"><?php echo $email; ?></h6></label>
+                                <label for="usuario" class="form-label"> <strong>Email:</strong> <h6 style="margin:5px;"><?php echo esc($email); ?></h6></label>
                             </div>
                             
                             <?php if(!empty($telefono)): ?>
                                 <div class="col-md-6 mt-2">
-                                    <label for="usuario" class="form-label"> <strong>Teléfono:</strong> <h6 style="margin:5px;"><?php echo $telefono; ?></h6></label>
+                                    <label for="usuario" class="form-label"> <strong>Teléfono:</strong> <h6 style="margin:5px;"><?php echo esc($telefono); ?></h6></label>
                                 </div>
                             <?php else : ?>
                                 <div class="col-md-6 mt-2">
@@ -163,7 +163,7 @@
                     <!--Cerrar sesion // aparecen en el boton de alternancia en pantallas pequeñas-->
                     <div class="nav-item d-lg-none d-xl-none" style="text-align: right; color: black; font-size: 15px;">
                         <span> <a style="color: black;"><i class="fa-regular fa-circle-user fa-lg"></i></a>
-                        <a href="" data-bs-toggle="modal" data-bs-target="#detallePerfil<?= $idUsuario ?>" style="color: black; text-decoration: none; margin:5px;">¡Hola, <?php echo $nombre; ?>!</a> | <a href="<?php echo base_url('cerrar-inicio'); ?>" style="color: black; text-decoration: none; margin:5px;"> Cerrar sesión</a></span>
+                        <a href="" data-bs-toggle="modal" data-bs-target="#detallePerfil<?= esc($idUsuario, 'attr') ?>" style="color: black; text-decoration: none; margin:5px;">¡Hola, <?php echo esc($nombre); ?>!</a> | <a href="<?php echo base_url('cerrar-inicio'); ?>" style="color: black; text-decoration: none; margin:5px;"> Cerrar sesión</a></span>
                     </div>
                 </ul>
             </div>
@@ -199,7 +199,7 @@
                     <!--Cerrar sesion // aparecen en el boton de alternancia en pantallas pequeñas-->
                     <div class="nav-item d-lg-none d-xl-none" style="text-align: right; color: black; font-size: 15px;">
                         <span> <a style="color: black;"><i class="fa-regular fa-circle-user fa-lg"></i></a>
-                        <a href="" data-bs-toggle="modal" data-bs-target="#detallePerfil<?= $idUsuario ?>" style="color: black; text-decoration: none; margin:5px;">¡Hola, <?php echo $nombre; ?>!</a> | <a href="<?php echo base_url('cerrar-inicio'); ?>" style="color: black; text-decoration: none; margin:5px;"> Cerrar sesión</a></span>
+                        <a href="" data-bs-toggle="modal" data-bs-target="#detallePerfil<?= esc($idUsuario, 'attr') ?>" style="color: black; text-decoration: none; margin:5px;">¡Hola, <?php echo esc($nombre); ?>!</a> | <a href="<?php echo base_url('cerrar-inicio'); ?>" style="color: black; text-decoration: none; margin:5px;"> Cerrar sesión</a></span>
                     </div>
                 </ul>
             </div>
